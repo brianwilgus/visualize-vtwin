@@ -34,6 +34,7 @@ const upright = (outline) => cutRevolve(outline).rotateZ(Math.PI / 2);
 const ringShape = (outer, inner) => { const s = new THREE.Shape(); s.absarc(0, 0, outer, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, inner, 0, Math.PI * 2, true); s.holes.push(h); return s; };
 
 const portPath = (side) => [[side * VALVE_X, 3.44], [side * 0.36, 3.6], [side * 0.62, 3.82], [side * 1.0, 3.88]];
+const BARREL_BASE = 1.74;
 let headGeometry;
 function headPieces() {
   if (headGeometry) return headGeometry;
@@ -47,7 +48,7 @@ function headPieces() {
 function buildCylinder() {
   const g = new THREE.Group(), iron = metal(0x7d8590, { roughness: 0.6 }), alloy = metal(0xc3c7cd), cover = metal(0xdfe2e6, { roughness: 0.25, metalness: 0.5 });
   // Barrel with its cooling fins, turned as one outline.
-  const out = [[1.74, BORE], [1.74, 0.7], [2.12, 0.7]];
+  const out = [[BARREL_BASE, BORE], [BARREL_BASE, 0.7], [2.12, 0.7]];
   for (let y = 2.16; y < 3.12; y += 0.14) { const tip = Math.min(0.99, y * 0.4); out.push([y, 0.73], [y, tip], [y + 0.055, tip], [y + 0.055, 0.73]); }
   out.push([DECK, 0.73], [DECK, BORE]);
   mesh(g, upright(out), iron);
@@ -159,6 +160,33 @@ function buildStream(side, color) {
   } };
 }
 
+/** The part of an outline on one cylinder's side of the middle, so the two decks meet there and never enter the other bore. */
+export function deckOutlines(a, sign) {
+  const collar = [[0.655, 1.46], [0.655, BARREL_BASE], [0.92, BARREL_BASE], [0.92, 1.63], [0.86, 1.56], [0.86, 1.47], [0.8, 1.38], [0.72, 1.43]];
+  const back = [[-0.92, 1.42], [-0.92, BARREL_BASE], [0.92, BARREL_BASE], [0.92, 1.42]];
+  // Across the bore and up it, turned to lean with the cylinder. Both are worked out for the right side, then mirrored.
+  const lean = (side) => ([x, y]) => [side * x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - side * x * Math.sin(a)];
+  const clip = (points) => points.flatMap((p, i) => {
+    const q = points[(i + 1) % points.length], out = p[0] >= 0 ? [p] : [];
+    if ((p[0] >= 0) !== (q[0] >= 0)) { const u = p[0] / (p[0] - q[0]); out.push([0, p[1] + u * (q[1] - p[1])]); }
+    return out;
+  });
+  return [collar.map(lean(1)), collar.map(lean(-1)), back.map(lean(1))].map((o) => clip(o).map(([x, y]) => [sign * x, y]));
+}
+
+/** The crankcase deck a barrel is bolted to: a collar on each side of the bore and a wall behind it. */
+function deckGeometry(a, sign) {
+  const [outer, inner, back] = deckOutlines(a, sign), shape = (o) => new THREE.Shape(o.map(([x, y]) => new THREE.Vector2(x, y)));
+  const slabs = [slab([outer, inner].filter((o) => o.length > 2).map(shape), -0.9, 0, 1), slab(shape(back), -0.9, -0.72, 1)], joined = new THREE.BufferGeometry();
+  for (const name of ["position", "normal", "uv"]) {
+    const from = slabs.map((g) => g.attributes[name]), all = new Float32Array(from[0].array.length + from[1].array.length);
+    all.set(from[0].array); all.set(from[1].array, from[0].array.length);
+    joined.setAttribute(name, new THREE.BufferAttribute(all, from[0].itemSize));
+  }
+  for (const g of slabs) g.dispose();
+  return joined;
+}
+
 function buildEngine() {
   const make = () => new THREE.Group(), g = Object.fromEntries(["front_cylinder", "rear_cylinder", "front_piston", "rear_piston", "rods", "crankshaft", "crankpin", "valves", "plugs", "charge", "pipes", "crankcase"].map((id) => [id, make()]));
   const sides = [{ id: "front", sign: 1, inner: -1 }, { id: "rear", sign: -1, inner: 1 }].map(({ id, sign, inner }) => {
@@ -186,7 +214,7 @@ function buildEngine() {
   mesh(g.crankcase, slab(ringShape(1.72, 0.22), -0.95, -0.87, 64), casing);
   for (const x of [-0.95, 0.95]) mesh(g.crankcase, new THREE.BoxGeometry(0.5, 0.34, 0.86).translate(x, -1.63, -0.46), casing);
   const bent = [], keep = (parent, material) => { const m = mesh(parent, new THREE.BufferGeometry(), material); bent.push(m); return m; };
-  const wallOuter = keep(g.crankcase, casing), wallMiddle = keep(g.crankcase, casing), runs = [0, 1].map(() => keep(g.pipes, black)), exhausts = [0, 1].map(() => keep(g.pipes, chrome));
+  const wallOuter = keep(g.crankcase, casing), wallMiddle = keep(g.crankcase, casing), decks = [0, 1].map(() => keep(g.crankcase, casing)), runs = [0, 1].map(() => keep(g.pipes, black)), exhausts = [0, 1].map(() => keep(g.pipes, chrome));
   const body = make(); g.pipes.add(body);
   mesh(body, new THREE.CylinderGeometry(0.24, 0.24, 0.36, 32).translate(0, 0.2, 0), black);
   mesh(body, new THREE.CylinderGeometry(0.44, 0.44, 0.26, 40).translate(0, 0.5, 0), chrome);
@@ -199,6 +227,7 @@ function buildEngine() {
     const arc = (from, to) => { const s = new THREE.Shape(); s.absarc(0, 0, 1.72, from, to); s.absarc(0, 0, 1.6, to, from, true); return slab(s, -0.9, 0, 64); };
     put(wallOuter, arc(Math.PI / 2 + a + mouth, Math.PI * 2.5 - a - mouth));
     put(wallMiddle, a > mouth + 0.02 ? arc(Math.PI / 2 - a + mouth, Math.PI / 2 + a - mouth) : new THREE.BufferGeometry());
+    sides.forEach(({ sign }, i) => put(decks[i], deckGeometry(a, sign)));
     // A port leaves the head at (side, 3.88) in the cylinder's own frame.
     const at = (sign, x, y) => [x * Math.cos(a) + sign * y * Math.sin(a), y * Math.cos(a) - sign * x * Math.sin(a)];
     const top = at(1, -1.0, 3.88), high = top[1] + 0.35 + 0.25 * top[0];
@@ -261,7 +290,17 @@ function buildArrow() {
   return { g, set([x, y]) { const size = Math.hypot(x, y); turn.visible = size > 0.02; const long = Math.max(0.001, 1.9 * size - 0.3); stem.scale.y = long; tip.position.y = long; turn.rotation.z = Math.atan2(-x, y); } };
 }
 
+/** Label lines cross both pale paper and dark metal, so each gets a solid stroke with an outline of the opposite shade. */
+function outlineLabelLines(doc) {
+  if (!doc?.head || doc.getElementById("v-twin-label-lines")) return;
+  const style = doc.createElement("style"), halo = "drop-shadow(0 0 0.7px var(--leader-halo))";
+  style.id = "v-twin-label-lines";
+  style.textContent = `.sd-callout-line { stroke: var(--ink); stroke-width: 1.4; filter: ${halo} ${halo} ${halo}; }`;
+  doc.head.append(style);
+}
+
 export function mount(canvas, ctx = {}) {
+  outlineLabelLines(canvas?.ownerDocument);
   const stage = createStudioStage(canvas, {
     theme: ctx.theme === "dark" ? "dark" : "light", frustumSize: 9.6, initialCamera: "hero", pixelRatioCap: 2,
     cameraPresets: {

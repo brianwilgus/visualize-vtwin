@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mountScene } from "../../../../.agents/skills/visualize/test/fixtures/scene.mjs";
-import { cylinderAt, leftover, mount } from "./v-twin-engine.scene.mjs";
+import { cylinderAt, deckOutlines, leftover, mount } from "./v-twin-engine.scene.mjs";
 
 test("each piston is highest at its spark, and the rods both end on one crankpin", () => {
   for (const vee of [45, 60, 75, 90]) for (let phase = 0; phase < 720; phase += 5) {
@@ -63,4 +63,19 @@ test("on the page, a cylinder that never fired pushes out fresh mixture, not bur
   const fresh = "3f86ea", burnt = "77716b";
   assert.deepEqual(colors(1), { "front out": burnt, "front in": fresh, "rear out": burnt, "rear in": fresh });
   assert.deepEqual(colors(0), { "front out": burnt, "front in": fresh, "rear out": fresh, "rear in": fresh });
+});
+
+test("at every V angle, a deck joins each barrel to the crankcase and stays out of both bores", () => {
+  for (let vee = 45; vee <= 90; vee += 5) for (const sign of [1, -1]) {
+    const a = (vee / 2) * Math.PI / 180, own = ([x, y], s) => [x * Math.cos(a) - s * y * Math.sin(a), y * Math.cos(a) + s * x * Math.sin(a)];
+    const [outer, inner] = deckOutlines(a, sign);
+    // The barrel's wall runs from 0.62 to 0.7 across, and its foot is 1.74 up. The case wall is 1.6 to 1.72 from the crank.
+    const feet = outer.map((p) => own(p, sign)).filter(([, y]) => Math.abs(y - 1.74) < 1e-9).map(([x]) => Math.abs(x));
+    assert.ok(Math.min(...feet) < 0.7 && Math.max(...feet) > 0.7, `barrel is not seated at ${vee}`);
+    assert.ok(outer.some(([x, y]) => Math.hypot(x, y) > 1.6 && Math.hypot(x, y) < 1.72), `deck misses the case at ${vee}`);
+    for (const p of [...outer, ...inner]) for (const s of [1, -1]) {
+      const [x, y] = own(p, s);
+      assert.ok(Math.abs(x) >= 0.655 - 1e-9 || y < 1.46 - 1e-9 && s !== sign, `deck enters a bore at ${vee}: ${x}, ${y}`);
+    }
+  }
 });

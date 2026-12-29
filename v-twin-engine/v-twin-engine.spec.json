@@ -1,0 +1,2098 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "v-twin-engine",
+  "title": "How a V-Twin Engine Works",
+  "about": "A motorcycle V-twin, cut open. Watch two pistons turn one crank.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "conditional-readouts-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "cycle": "four-stroke",
+    "ignition": "spark",
+    "cylinders": 2,
+    "layout": "V",
+    "crankpins": 1
+  },
+  "visual": {
+    "shortTitle": "V-twin",
+    "question": "How does a V-twin motorcycle engine work?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "A cutaway shows both pistons, their shared pin and the valves moving together, which is where the uneven beat comes from.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A timing chart gives the gaps but hides the shared pin that causes them. A strip under the engine shows the timing instead."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "front",
+        "top",
+        "crank",
+        "beat",
+        "versus"
+      ],
+      "reads": [
+        "shownVDeg",
+        "shortWaitDeg",
+        "rpm",
+        "slowX",
+        "rearSpark",
+        "wide",
+        "arrowShown"
+      ]
+    },
+    "experiment": {
+      "control": "vAngleDeg",
+      "observe": "shortWaitDeg"
+    }
+  },
+  "entities": [
+    {
+      "id": "front_cylinder",
+      "kind": "boundary",
+      "label": "Front cylinder",
+      "description": "The tube the front piston slides in, with cooling fins outside."
+    },
+    {
+      "id": "rear_cylinder",
+      "kind": "boundary",
+      "label": "Rear cylinder",
+      "description": "The same again, leaning the other way."
+    },
+    {
+      "id": "front_piston",
+      "kind": "stage",
+      "label": "Front piston",
+      "description": "A metal cup that seals the cylinder and slides up and down."
+    },
+    {
+      "id": "rear_piston",
+      "kind": "stage",
+      "label": "Rear piston",
+      "description": "Moves like the front one, but reaches the top at a different moment."
+    },
+    {
+      "id": "rods",
+      "kind": "stage",
+      "label": "Connecting rods",
+      "description": "Link each piston to the crankpin. One is forked so the other fits between its prongs."
+    },
+    {
+      "id": "crankshaft",
+      "kind": "rotor",
+      "label": "Crankshaft",
+      "description": "Turns the up and down pushes into spinning. The front half is left off to show the rods."
+    },
+    {
+      "id": "crankpin",
+      "kind": "stage",
+      "label": "Crankpin",
+      "description": "The one pin that both rods hold. It sits away from the center, so a push turns the crank."
+    },
+    {
+      "id": "valves",
+      "kind": "stage",
+      "label": "Valves and cams",
+      "description": "Each cam pushes a valve open. A spring shuts it again."
+    },
+    {
+      "id": "plugs",
+      "kind": "stage",
+      "label": "Spark plugs",
+      "description": "Make the spark that lights the fuel and air."
+    },
+    {
+      "id": "charge",
+      "kind": "stage",
+      "label": "Gas in the cylinders",
+      "description": "Blue is fresh fuel and air, orange is burning, grey is burnt."
+    },
+    {
+      "id": "pipes",
+      "kind": "stage",
+      "label": "Intake and exhaust",
+      "description": "Fresh mixture comes in from the middle. Burnt gas leaves on the outside."
+    },
+    {
+      "id": "crankcase",
+      "kind": "boundary",
+      "label": "Crankcase",
+      "description": "The housing around the crankshaft."
+    },
+    {
+      "id": "beat",
+      "kind": "stage",
+      "label": "Beat strip",
+      "description": "Two turns of the crank laid out flat. A peg marks each push."
+    },
+    {
+      "id": "shake",
+      "kind": "stage",
+      "label": "Leftover shake",
+      "description": "The shaking push that the best counterweight cannot cancel, as a share of one piston's."
+    },
+    {
+      "id": "wide_twin",
+      "kind": "stage",
+      "label": "90° twin",
+      "description": "The same engine with its cylinders further apart."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "charge",
+      "to": "front_piston",
+      "kind": "drives",
+      "label": "pushes"
+    },
+    {
+      "from": "charge",
+      "to": "rear_piston",
+      "kind": "drives",
+      "label": "pushes"
+    },
+    {
+      "from": "front_piston",
+      "to": "rods",
+      "kind": "drives",
+      "label": "pushes"
+    },
+    {
+      "from": "rear_piston",
+      "to": "rods",
+      "kind": "drives",
+      "label": "pushes"
+    },
+    {
+      "from": "rods",
+      "to": "crankpin",
+      "kind": "drives",
+      "label": "push"
+    },
+    {
+      "from": "crankpin",
+      "to": "crankshaft",
+      "kind": "drives",
+      "label": "turns"
+    },
+    {
+      "from": "crankshaft",
+      "to": "valves",
+      "kind": "drives",
+      "label": "half speed"
+    },
+    {
+      "from": "plugs",
+      "to": "charge",
+      "kind": "drives",
+      "label": "lights"
+    },
+    {
+      "from": "pipes",
+      "to": "charge",
+      "kind": "flows-to",
+      "label": "fresh mixture"
+    },
+    {
+      "from": "crankcase",
+      "to": "crankshaft",
+      "kind": "contains",
+      "label": "holds"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "vAngleDeg",
+      "label": "V angle",
+      "min": 45,
+      "max": 90,
+      "step": 15,
+      "default": 45,
+      "unit": "°",
+      "showWhen": "wide == 0"
+    },
+    {
+      "id": "rpm",
+      "label": "Engine speed",
+      "min": 1000,
+      "max": 3000,
+      "step": 500,
+      "default": 1000,
+      "unit": "rpm"
+    },
+    {
+      "id": "slowX",
+      "label": "Slow motion",
+      "min": 20,
+      "max": 100,
+      "step": 20,
+      "default": 40,
+      "unit": "x"
+    },
+    {
+      "id": "rearSpark",
+      "label": "Rear spark plug",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 1,
+      "unit": "",
+      "slider": false,
+      "states": [
+        "Dead",
+        "Working"
+      ]
+    },
+    {
+      "id": "wide",
+      "label": "Show the 90° twin",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "arrow",
+      "label": "Show the shake",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "states": [
+        "Hidden",
+        "Shown"
+      ],
+      "showWhen": "wide == 0"
+    }
+  ],
+  "model": {
+    "id": "mechanics/shared-pin-v-twin",
+    "version": "1.0.0",
+    "assumptions": [
+      "Both rods share one crankpin.",
+      "The front cylinder fires first, and each cylinder fires once in two turns.",
+      "Each spark comes exactly when the piston is at the top.",
+      "The two pistons have the same weight, and the crank carries the best possible counterweight.",
+      "Only the main shake, once per turn, is counted.",
+      "With a dead plug the rear cylinder still draws in and squeezes its mixture, but nothing burns, so the mixture leaves unburnt."
+    ],
+    "constants": [
+      {
+        "id": "cycleDeg",
+        "label": "One full cycle",
+        "value": 720,
+        "unit": "°"
+      },
+      {
+        "id": "narrowDeg",
+        "label": "Narrow V",
+        "value": 45,
+        "unit": "°"
+      },
+      {
+        "id": "wideDeg",
+        "label": "Wide V",
+        "value": 90,
+        "unit": "°"
+      },
+      {
+        "id": "idleRpm",
+        "label": "Speed that shake is compared with",
+        "value": 1000,
+        "unit": "rpm"
+      }
+    ],
+    "equations": [
+      {
+        "id": "shownVDeg",
+        "label": "V angle now",
+        "unit": "°",
+        "readout": false,
+        "expr": "wide > 0 ? narrowDeg : vAngleDeg"
+      },
+      {
+        "id": "burnsPerCycle",
+        "label": "Pushes in two turns",
+        "unit": "",
+        "readout": false,
+        "expr": "1 + rearSpark"
+      },
+      {
+        "id": "shortWaitDeg",
+        "label": "Front to rear",
+        "unit": "°",
+        "readout": false,
+        "expr": "cycleDeg / 2 - shownVDeg"
+      },
+      {
+        "id": "shortGapDeg",
+        "label": "Short wait",
+        "unit": "°",
+        "readout": true,
+        "expr": "shortWaitDeg",
+        "definedWhen": "burnsPerCycle > 1",
+        "unavailable": "none"
+      },
+      {
+        "id": "longestGapDeg",
+        "label": "Long wait",
+        "unit": "°",
+        "readout": true,
+        "expr": "burnsPerCycle > 1 ? cycleDeg / 2 + shownVDeg : cycleDeg"
+      },
+      {
+        "id": "shakePct",
+        "label": "Leftover shake",
+        "unit": "%",
+        "readout": true,
+        "expr": "round(100 * cos(shownVDeg * PI / 180))"
+      },
+      {
+        "id": "crankRpm",
+        "label": "Crank speed",
+        "unit": "rpm",
+        "readout": false,
+        "expr": "rpm"
+      },
+      {
+        "id": "shakeNowPct",
+        "label": "Shake at this speed",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * cos(shownVDeg * PI / 180) * (crankRpm / idleRpm) ^ 2)"
+      },
+      {
+        "id": "arrowShown",
+        "label": "Arrow shown",
+        "unit": "",
+        "readout": false,
+        "expr": "max(arrow, wide)"
+      },
+      {
+        "id": "narrowShortDeg",
+        "label": "45° short wait",
+        "unit": "°",
+        "readout": false,
+        "expr": "cycleDeg / 2 - narrowDeg"
+      },
+      {
+        "id": "narrowLongDeg",
+        "label": "45° long wait",
+        "unit": "°",
+        "readout": false,
+        "expr": "cycleDeg / 2 + narrowDeg"
+      },
+      {
+        "id": "narrowUnevenDeg",
+        "label": "45° difference",
+        "unit": "°",
+        "readout": false,
+        "expr": "narrowLongDeg - narrowShortDeg"
+      },
+      {
+        "id": "narrowShakePct",
+        "label": "45° leftover shake",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * cos(narrowDeg * PI / 180))"
+      },
+      {
+        "id": "wideShortDeg",
+        "label": "90° short wait",
+        "unit": "°",
+        "readout": false,
+        "expr": "cycleDeg / 2 - wideDeg"
+      },
+      {
+        "id": "wideLongDeg",
+        "label": "90° long wait",
+        "unit": "°",
+        "readout": false,
+        "expr": "cycleDeg / 2 + wideDeg"
+      },
+      {
+        "id": "wideUnevenDeg",
+        "label": "90° difference",
+        "unit": "°",
+        "readout": false,
+        "expr": "wideLongDeg - wideShortDeg"
+      },
+      {
+        "id": "wideShakePct",
+        "label": "90° leftover shake",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * cos(wideDeg * PI / 180))"
+      }
+    ],
+    "limits": [
+      "A real spark comes a little before the top, and a real intake valve closes a little late.",
+      "Smaller, faster shakes are left out, and so are other ways to balance an engine.",
+      "Proportions are simplified and belong to no particular motorcycle."
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "Geometry of a V-twin whose two rods share one crankpin. Shapes and sizes are illustrative."
+    }
+  },
+  "variants": [
+    {
+      "name": "narrow",
+      "label": "45° V",
+      "defaults": {
+        "vAngleDeg": 45,
+        "rpm": 1000,
+        "rearSpark": 1,
+        "wide": 0
+      }
+    },
+    {
+      "name": "open",
+      "label": "90° V",
+      "defaults": {
+        "vAngleDeg": 90,
+        "rpm": 1000,
+        "rearSpark": 1,
+        "wide": 0
+      }
+    },
+    {
+      "name": "deadplug",
+      "label": "Dead rear plug",
+      "defaults": {
+        "vAngleDeg": 45,
+        "rpm": 1000,
+        "rearSpark": 0,
+        "wide": 0
+      }
+    },
+    {
+      "name": "fast",
+      "label": "3,000 rpm",
+      "defaults": {
+        "vAngleDeg": 45,
+        "rpm": 3000,
+        "rearSpark": 1,
+        "wide": 0
+      }
+    },
+    {
+      "name": "versus",
+      "label": "45° and 90°",
+      "defaults": {
+        "vAngleDeg": 45,
+        "rpm": 1000,
+        "rearSpark": 1,
+        "wide": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "dead-plug",
+      "question": "What if the rear spark plug dies?",
+      "asks": [
+        "one cylinder stops firing",
+        "one spark plug fails",
+        "the rear plug stops working",
+        "it runs on one cylinder",
+        "a spark plug dies",
+        "a cylinder misfires"
+      ],
+      "set": {
+        "rearSpark": 0
+      },
+      "variant": "deadplug",
+      "chain": [
+        {
+          "observe": "burnsPerCycle",
+          "part": "rear_piston",
+          "moves": "down",
+          "text": "The rear cylinder still fills and squeezes, but nothing burns, so it gives no push."
+        },
+        {
+          "observe": "longestGapDeg",
+          "part": "beat",
+          "moves": "up",
+          "text": "Only the front cylinder pushes now. So the crank turns twice for each push."
+        }
+      ],
+      "callouts": [
+        {
+          "target": "rear_cylinder",
+          "label": "No burn here"
+        },
+        {
+          "target": "beat",
+          "label": "One push every {longestGapDeg}",
+          "place": "left"
+        }
+      ],
+      "note": "The flywheel's motion carries the crank through the wait."
+    },
+    {
+      "id": "rev-up",
+      "question": "What if the engine revs up?",
+      "asks": [
+        "the engine goes faster",
+        "it revs higher",
+        "you open the throttle",
+        "the engine speeds up",
+        "it runs at 3000 rpm"
+      ],
+      "set": {
+        "rpm": 3000
+      },
+      "variant": "fast",
+      "chain": [
+        {
+          "observe": "crankRpm",
+          "part": "crankshaft",
+          "moves": "up",
+          "text": "At 3,000 rpm the crank turns three times as fast."
+        },
+        {
+          "observe": "shakeNowPct",
+          "part": "rods",
+          "moves": "up",
+          "text": "The pistons must stop and start harder. Three times the speed gives nine times the shake.",
+          "still": "At 90° the counterweight cancels the main shake at any speed."
+        }
+      ],
+      "callouts": [
+        {
+          "target": "crankshaft",
+          "label": "Turns at {rpm}"
+        }
+      ],
+      "note": "Shake is compared with one piston at 1,000 rpm. The order of the strokes never changes."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "ninety",
+      "question": "45° or 90°?",
+      "asks": [
+        "compare it with a 90 degree v twin",
+        "compare 45 and 90 degrees",
+        "what about a wider v",
+        "how is a 90 degree twin different",
+        "which v angle is better"
+      ],
+      "set": {
+        "wide": 1
+      },
+      "variant": "versus",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "pipes",
+          "label": "45° V",
+          "place": "top"
+        },
+        {
+          "target": "wide_twin",
+          "label": "90° V",
+          "place": "top"
+        }
+      ],
+      "a": "45° V",
+      "b": "90° V",
+      "rows": [
+        {
+          "label": "Short wait",
+          "a": "narrowShortDeg",
+          "b": "wideShortDeg",
+          "text": "How far the crank turns from the front push to the rear one."
+        },
+        {
+          "label": "Long wait",
+          "a": "narrowLongDeg",
+          "b": "wideLongDeg",
+          "text": "How far it turns before the front one pushes again."
+        },
+        {
+          "label": "Unevenness",
+          "a": "narrowUnevenDeg",
+          "b": "wideUnevenDeg",
+          "wins": "a",
+          "better": "low",
+          "text": "The difference between the two waits. The narrow V has the steadier beat."
+        },
+        {
+          "label": "Leftover shake",
+          "a": "narrowShakePct",
+          "b": "wideShakePct",
+          "wins": "b",
+          "better": "low",
+          "text": "At a right angle, one counterweight can cancel the main shake of both pistons."
+        }
+      ],
+      "verdicts": [
+        {
+          "text": "The 90° twin shakes less. The 45° twin has the more even beat."
+        }
+      ],
+      "note": "Same pistons, same speed, both on one shared pin. Smaller, faster shakes are left out."
+    }
+  ],
+  "learningLoop": {
+    "observe": "At this 45° angle, the short wait is 315° and the long wait is 405°.",
+    "predict": "Now the V opens to 90°. Decide what happens to the two waits before you see it.",
+    "predictChoice": {
+      "prompt": "The V opens from 45° to 90°, and both rods still share one pin. What happens to the waits of 315° and 405°?",
+      "options": [
+        "Both become 360°, an even beat",
+        "They become 270° and 450°",
+        "They stay the same"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "Opening the V moves the sparks further from even. With one shared pin, only pistons that reach the top together could fire evenly.",
+        null,
+        "Each piston is at the top when the pin points along its cylinder. Move the cylinder and that moment moves too."
+      ],
+      "explanation": "The short wait drops to 270° and the long one grows to 450°. A wider V on one pin makes the beat less even."
+    },
+    "manipulate": "Choose 45° V, then set V angle to 60 in Tune. Watch both waits.",
+    "discover": "At 60° the waits are 300° and 420°. Every degree you open the V comes off the short wait and goes onto the long one.",
+    "explain": "The short wait is one full turn minus the V angle. The long wait is one full turn plus the V angle.",
+    "test": "Get the leftover shake below 30%. Use V angle in Tune.",
+    "transfer": "Now the rear spark plug dies, and only the front cylinder burns fuel.",
+    "transferChoice": {
+      "prompt": "In the 45° engine the rear plug stops sparking. How far does the crank now turn between pushes?",
+      "options": [
+        "360°, one full turn",
+        "405°, the old long wait",
+        "720°, two full turns"
+      ],
+      "correctIndex": 2,
+      "whyNot": [
+        "The front piston does reach the top every turn. But every second time it is pushing out burnt gas, so there is no burn.",
+        "The long wait ran from the rear push to the front one. Without the rear push, you must count from the front push before it.",
+        null
+      ],
+      "explanation": "One cylinder needs four strokes for each push. That is two full turns, or 720°."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "opening",
+      "predict": "right-angle",
+      "manipulate": "sixty",
+      "discover": "sixty",
+      "explain": "sixty",
+      "test": "calm",
+      "transfer": "one-plug"
+    },
+    "scenarios": [
+      {
+        "id": "opening",
+        "step": "One pin makes an uneven beat",
+        "preset": "narrow",
+        "checks": [
+          {
+            "field": "shortGapDeg",
+            "eq": 315,
+            "unit": "°"
+          },
+          {
+            "field": "longestGapDeg",
+            "eq": 405,
+            "unit": "°"
+          }
+        ]
+      },
+      {
+        "id": "right-angle",
+        "step": "One pin makes an uneven beat",
+        "preset": "open",
+        "before": "opening",
+        "checks": [
+          {
+            "field": "shortGapDeg",
+            "eq": 270,
+            "unit": "°"
+          },
+          {
+            "field": "longestGapDeg",
+            "eq": 450,
+            "unit": "°"
+          }
+        ],
+        "choiceChecks": [
+          "shortGapDeg == 360",
+          "shortGapDeg == 270 && longestGapDeg == 450",
+          "shortGapDeg == 315"
+        ]
+      },
+      {
+        "id": "sixty",
+        "step": "One pin makes an uneven beat",
+        "preset": "narrow",
+        "params": {
+          "vAngleDeg": 60
+        },
+        "checks": [
+          {
+            "field": "shortGapDeg",
+            "eq": 300,
+            "unit": "°"
+          },
+          {
+            "field": "longestGapDeg",
+            "eq": 420,
+            "unit": "°"
+          }
+        ]
+      },
+      {
+        "id": "calm",
+        "step": "A wider V shakes less",
+        "preset": "narrow",
+        "params": {
+          "vAngleDeg": 75
+        },
+        "checks": [
+          {
+            "field": "shakePct",
+            "eq": 26,
+            "unit": "%"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-calm",
+        "step": "A wider V shakes less",
+        "preset": "narrow",
+        "params": {
+          "vAngleDeg": 60
+        },
+        "checks": [
+          {
+            "field": "shakePct",
+            "eq": 50,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "one-plug",
+        "step": "One pin makes an uneven beat",
+        "preset": "deadplug",
+        "before": "opening",
+        "checks": [
+          {
+            "field": "longestGapDeg",
+            "eq": 720,
+            "unit": "°"
+          }
+        ],
+        "choiceChecks": [
+          "longestGapDeg == 360",
+          "longestGapDeg == 405",
+          "longestGapDeg == 720"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "tab": "The V",
+      "title": "Two cylinders, one crankshaft",
+      "narration": "This is a V-twin engine, cut in half. Two cylinders lean apart in a V. A piston slides up and down in each one, and both pistons turn the same crankshaft.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "front_cylinder",
+          "label": "Front cylinder",
+          "place": "right"
+        },
+        {
+          "target": "rear_cylinder",
+          "label": "Rear cylinder",
+          "place": "left"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Two cylinders",
+          "part": "front_cylinder"
+        },
+        {
+          "say": "A piston",
+          "part": "front_piston"
+        },
+        {
+          "say": "the same crankshaft",
+          "part": "crankshaft"
+        }
+      ]
+    },
+    {
+      "tab": "Push",
+      "title": "Burning gas pushes a piston down",
+      "narration": "A spark lights the squeezed fuel and air. The hot gas expands and drives the piston down. A connecting rod passes that push to the crankshaft, and the crankshaft turns.",
+      "camera": {
+        "preset": "front",
+        "zoom": 1.12
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 0
+      },
+      "focus": [],
+      "reveal": [
+        "front_cylinder",
+        "rear_cylinder",
+        "front_piston",
+        "rear_piston",
+        "rods",
+        "crankshaft",
+        "crankpin",
+        "valves",
+        "plugs",
+        "charge",
+        "pipes",
+        "crankcase"
+      ],
+      "callouts": [
+        {
+          "target": "front_piston",
+          "label": "Piston",
+          "place": "right"
+        },
+        {
+          "target": "plugs",
+          "label": "Spark plug",
+          "place": "top"
+        }
+      ],
+      "cues": [
+        {
+          "say": "A spark",
+          "part": "plugs"
+        },
+        {
+          "say": "The hot gas",
+          "part": "charge"
+        },
+        {
+          "say": "A connecting rod",
+          "part": "rods"
+        },
+        {
+          "say": "the crankshaft turns",
+          "part": "crankshaft"
+        }
+      ]
+    },
+    {
+      "tab": "Four strokes",
+      "title": "Four strokes make one push",
+      "narration": "A working cylinder repeats four strokes. It draws fresh fuel and air in, squeezes them, burns them to push the piston down, then pushes the burnt gas out. That takes two full turns of the crankshaft.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "charge",
+          "label": "Blue is fresh, orange burns",
+          "place": "right"
+        }
+      ],
+      "cues": [
+        {
+          "say": "draws fresh fuel",
+          "part": "charge"
+        },
+        {
+          "say": "pushes the burnt gas out",
+          "part": "pipes"
+        },
+        {
+          "say": "two full turns",
+          "part": "crankshaft"
+        }
+      ]
+    },
+    {
+      "tab": "Valves",
+      "title": "Cams open the valves at half speed",
+      "narration": "Each cylinder here has two valves. One lets the fresh mixture in, and the other lets burnt gas out. A cam pushes each valve open. The cams turn at half the speed of the crankshaft, so each valve opens once in two turns.",
+      "camera": {
+        "preset": "top",
+        "zoom": 1.5
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 0
+      },
+      "focus": [],
+      "reveal": [
+        "front_cylinder",
+        "rear_cylinder",
+        "front_piston",
+        "rear_piston",
+        "valves",
+        "plugs",
+        "charge",
+        "pipes"
+      ],
+      "callouts": [
+        {
+          "target": "valves",
+          "label": "Cams and valves",
+          "place": "right"
+        },
+        {
+          "target": "pipes",
+          "label": "Fresh mixture in",
+          "place": "top"
+        }
+      ],
+      "cues": [
+        {
+          "say": "two valves",
+          "part": "valves"
+        },
+        {
+          "say": "the fresh mixture",
+          "part": "pipes"
+        },
+        {
+          "say": "A cam",
+          "part": "valves"
+        }
+      ]
+    },
+    {
+      "tab": "One pin",
+      "title": "Both rods share one pin",
+      "narration": "Both connecting rods hold the same crankpin. One rod is forked, and the other fits between its prongs. The pin points at one cylinder first and then the other, so the pistons reach the top at different moments.",
+      "camera": {
+        "preset": "crank",
+        "zoom": 1.3
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 0
+      },
+      "focus": [],
+      "reveal": [
+        "front_piston",
+        "rear_piston",
+        "rods",
+        "crankpin",
+        "crankshaft",
+        "crankcase"
+      ],
+      "callouts": [
+        {
+          "target": "crankpin",
+          "label": "One shared pin",
+          "place": "bottom"
+        },
+        {
+          "target": "rods",
+          "label": "Forked rod and plain rod"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the same crankpin",
+          "part": "crankpin"
+        },
+        {
+          "say": "One rod is forked",
+          "part": "rods"
+        },
+        {
+          "say": "the pistons",
+          "part": "front_piston"
+        }
+      ]
+    },
+    {
+      "tab": "Beat",
+      "title": "One pin makes an uneven beat",
+      "narration": "Now follow the strip below the engine. Each peg is a push, and each bar is a wait. With both spark plugs working, the rear one fires less than a full turn after the front. Then the crank turns more than a full turn before the front fires again. Short, long, short, long. That is the uneven beat of a V-twin with one shared pin.",
+      "camera": {
+        "preset": "beat",
+        "zoom": 1
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "beat",
+          "label": "Short wait {shortGapDeg}",
+          "place": "left"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the strip",
+          "part": "beat"
+        },
+        {
+          "say": "the rear one",
+          "part": "rear_cylinder"
+        },
+        {
+          "say": "the front fires again",
+          "part": "front_cylinder"
+        },
+        {
+          "say": "Short, long",
+          "part": "beat"
+        }
+      ]
+    },
+    {
+      "tab": "Shake",
+      "title": "A wider V shakes less",
+      "narration": "Each piston keeps stopping and starting, and that shakes the engine. A counterweight on the crank cancels part of it. The red arrow shows the main shake that is left. The wider the V, the shorter the arrow. At a right angle it is gone.",
+      "camera": {
+        "preset": "beat",
+        "zoom": 1
+      },
+      "sim": {
+        "slowX": 40,
+        "arrow": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "shake",
+          "label": "Leftover shake {shakePct}"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Get the leftover shake below 30%. Use V angle in Tune.",
+        "successText": "The V is now wide enough for the counterweight to cancel most of the main shake.",
+        "expr": "shakePct < 30"
+      },
+      "cues": [
+        {
+          "say": "Each piston",
+          "part": "front_piston"
+        },
+        {
+          "say": "A counterweight",
+          "part": "crankshaft"
+        },
+        {
+          "say": "The red arrow",
+          "part": "shake"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "180": {
+      "calculated": "360 / 2",
+      "why": "Half a circle, used to turn degrees into radians.",
+      "in": [
+        "shakePct",
+        "shakeNowPct",
+        "narrowShakePct",
+        "wideShakePct"
+      ]
+    },
+    "cycleDeg": {
+      "source": "four-stroke",
+      "passage": "requires two revolutions (720°) of the crankshaft"
+    },
+    "narrowDeg": {
+      "source": "gaps-45",
+      "passage": "two cylinder, 45-degree V-Twin motorcycle engines"
+    },
+    "wideDeg": {
+      "source": "gaps-90",
+      "passage": "a V-twin engine having the cylinders spaced at 90°, with a single crank pin for both connecting rods"
+    },
+    "idleRpm": {
+      "chosen": "A slow, steady speed to compare others with."
+    },
+    "vAngleDeg": {
+      "source": "gaps-45",
+      "passage": "two cylinder, 45-degree V-Twin motorcycle engines"
+    },
+    "rpm": {
+      "chosen": "A slow, steady engine speed."
+    },
+    "slowX": {
+      "chosen": "Slowed down until each stroke can be followed."
+    },
+    "open.vAngleDeg": {
+      "source": "gaps-90",
+      "passage": "a V-twin engine having the cylinders spaced at 90°, with a single crank pin for both connecting rods"
+    },
+    "fast.rpm": {
+      "chosen": "Three times the starting speed, so the change is easy to compare."
+    },
+    "3.141592653589793": {
+      "calculated": "3.141592653589793",
+      "why": "Pi, used to turn degrees into radians.",
+      "in": [
+        "shakePct",
+        "shakeNowPct",
+        "narrowShakePct",
+        "wideShakePct"
+      ]
+    }
+  },
+  "picture": {
+    "parts": [
+      {
+        "part": "crankpin",
+        "shows": "One pin held by a forked rod and a plain rod.",
+        "claims": [
+          "one-pin"
+        ],
+        "simplified": "The nearer flywheel is left off so the rods can be seen."
+      },
+      {
+        "part": "valves",
+        "shows": "Each cam turns once for two turns of the crank and pushes its valve open.",
+        "claims": [
+          "half-speed"
+        ],
+        "simplified": "The chain that drives the cams is left out. Layouts that work the valves through long pushrods are not shown."
+      },
+      {
+        "part": "charge",
+        "shows": "Fresh, squeezed, burning and burnt gas, in the order of the four strokes.",
+        "claims": [
+          "four-strokes"
+        ],
+        "simplified": "The colors stand for the state of the gas. Real sparks and valves are timed a little differently."
+      },
+      {
+        "part": "beat",
+        "shows": "Two turns of the crank, with a peg for each push and a bar for each wait.",
+        "claims": [
+          "gaps"
+        ]
+      },
+      {
+        "part": "shake",
+        "shows": "The shaking push that is left, turning against the crank.",
+        "simplified": "It follows this lesson's own calculation for equal pistons and the best counterweight. Smaller, faster shakes are left out."
+      },
+      {
+        "part": "front_cylinder",
+        "shows": "A finned cylinder cut along the plane both pistons move in.",
+        "simplified": "Proportions are chosen for clarity and belong to no particular engine."
+      }
+    ],
+    "looked": {
+      "of": "c932c699dd61",
+      "saw": "Two leaning cylinders on one crank, both rods on one pin and cams over their valves in every step. With a dead rear plug that cylinder stays blue and blue beads leave it. The red arrow shows on the shake step under all five presets and is a dot at 90 degrees."
+    }
+  },
+  "claims": [
+    {
+      "id": "one-pin",
+      "kind": "sourced",
+      "steps": [
+        0,
+        4,
+        5
+      ],
+      "text": "In a patented motorcycle V-twin crank, a forked rod and a blade rod share one crankpin.",
+      "basis": "Both drawn rods end on the same pin.",
+      "sources": [
+        "shared-pin"
+      ],
+      "passages": {
+        "shared-pin": "a blade rod 54 and a forked rod 56 share a common crank pin 24."
+      }
+    },
+    {
+      "id": "push",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1
+      ],
+      "text": "Expanding hot gas drives the piston away from the head, and the connecting rod turns the crankshaft.",
+      "basis": "The piston, rod and pin are placed from one crank angle.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "Piston force and subsequent motion are transferred through the connecting rod to apply torque to the crankshaft."
+      }
+    },
+    {
+      "id": "hot-gas",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "In the power stroke, hot expanding gas pushes the piston.",
+      "basis": "The gas is drawn orange while it pushes.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "hot expanding gases force the piston head away from the cylinder head"
+      }
+    },
+    {
+      "id": "spark",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "A spark starts the burn in the squeezed mixture.",
+      "basis": "The flash comes at the top of the compression stroke.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "The spark at the spark plug initiates combustion"
+      }
+    },
+    {
+      "id": "four-strokes",
+      "kind": "sourced",
+      "steps": [
+        2,
+        3
+      ],
+      "text": "Intake, compression, power and exhaust make one cycle, which takes two turns of the crankshaft.",
+      "basis": "The drawn cylinder repeats every 720°.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "utilizes four distinct piston strokes (intake, compression, power, and exhaust) to complete one operating cycle. The piston make two complete passes in the cylinder to complete one operating cycle. An operating cycle requires two revolutions (720°) of the crankshaft."
+      }
+    },
+    {
+      "id": "valve-jobs",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "The mixture enters the cylinder through the open intake valve.",
+      "basis": "The intake valve is drawn open only in the intake stroke.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "forces the air-fuel mixture through the open intake valve into the cylinder"
+      }
+    },
+    {
+      "id": "burnt-out",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "The flywheel's motion pushes the piston back up, and burnt gas leaves through the open exhaust valve.",
+      "basis": "The exhaust valve is drawn open only in the exhaust stroke.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "inertia of the flywheel and other moving parts push the piston back to TDC, forcing the exhaust gases out through the open exhaust valve"
+      }
+    },
+    {
+      "id": "real-spark",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "One small-engine manual puts the spark about 20° before the top.",
+      "basis": "The model leaves this out and sparks exactly at the top.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "initiates combustion at approximately 20° of crankshaft rotation before TDC"
+      }
+    },
+    {
+      "id": "late-intake",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "One small-engine manual says the intake valve stays open a few degrees after the bottom, depending on the engine's design.",
+      "basis": "The model leaves this out and closes it at the bottom.",
+      "sources": [
+        "four-stroke"
+      ],
+      "passages": {
+        "four-stroke": "intake valve remains open a few degrees of crankshaft rotation after BDC. Depending on engine design"
+      }
+    },
+    {
+      "id": "half-speed",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "In one patented four-stroke engine, a cam shaft turns once for every two turns of the crankshaft.",
+      "basis": "The drawn cams turn through half the crank's angle.",
+      "sources": [
+        "half-speed-cam"
+      ],
+      "passages": {
+        "half-speed-cam": "the first cam shaft 30 rotates one rotation in cooperation with the rotation of the crank shaft 14 when the crank shaft 14 rotates twice"
+      }
+    },
+    {
+      "id": "gaps",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "One patent says 45-degree V-twin motorcycle engines fire at gaps of 315 degrees and then 405 degrees.",
+      "basis": "The model takes the V angle from one turn and adds it to the next.",
+      "sources": [
+        "gaps-45"
+      ],
+      "passages": {
+        "gaps-45": "This occurs, for example, in two cylinder, 45-degree V-Twin motorcycle engines. In these engines there occurs an interval of 315 degrees of crankshaft rotation between a first pair of power impulses, followed by an interval of 405 degrees between the following two power impulses."
+      }
+    },
+    {
+      "id": "gap-model",
+      "kind": "simulated",
+      "steps": [
+        4,
+        5
+      ],
+      "text": "At 45° the model gives waits of 315° and 405°.",
+      "basis": "360° − 45° and 360° + 45°.",
+      "when": "preset",
+      "variant": "narrow",
+      "checks": [
+        {
+          "field": "shortGapDeg",
+          "eq": 315
+        },
+        {
+          "field": "longestGapDeg",
+          "eq": 405
+        }
+      ]
+    },
+    {
+      "id": "gaps-wide",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "With one shared pin, a 90° V-twin fires at uneven gaps of 270 and 450 crank degrees.",
+      "basis": "The same rule, one turn less and one turn more than the V angle, gives this pair.",
+      "sources": [
+        "gaps-90"
+      ],
+      "passages": {
+        "gaps-90": "a V-twin engine having the cylinders spaced at 90°, with a single crank pin for both connecting rods can be balanced, but will fire at uneven alternate intervals of 270 and 450 crank degrees"
+      }
+    },
+    {
+      "id": "gaps-sixty",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "With one shared pin, a 60° V-twin fires at gaps of 300 and 420 crank degrees.",
+      "basis": "The same rule gives this pair too.",
+      "sources": [
+        "gaps-90"
+      ],
+      "passages": {
+        "gaps-90": "a V-twin engine having the cylinders spaced at 60°, with a single crank pin for both connecting rods can also be balanced, but fires at uneven alternate intervals of 300 and 420 crank degrees"
+      }
+    },
+    {
+      "id": "wide-model",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "At 90° the model gives waits of 270° and 450°.",
+      "basis": "360° − 90° and 360° + 90°.",
+      "when": "preset",
+      "variant": "open",
+      "checks": [
+        {
+          "field": "shortGapDeg",
+          "eq": 270
+        },
+        {
+          "field": "longestGapDeg",
+          "eq": 450
+        }
+      ]
+    },
+    {
+      "id": "balance-90",
+      "kind": "sourced",
+      "steps": [
+        6
+      ],
+      "text": "One patent says a 90° V-twin with one shared pin can be balanced.",
+      "basis": "It names no method, and says the same of a 60° one. This lesson allows only a counterweight on the crank. By its own calculation that cancels the main shake at 90° and leaves half at 60°.",
+      "sources": [
+        "gaps-90"
+      ],
+      "passages": {
+        "gaps-90": "a V-twin engine having the cylinders spaced at 90°, with a single crank pin for both connecting rods can be balanced"
+      }
+    },
+    {
+      "id": "shake-rule",
+      "kind": "derived",
+      "steps": [
+        6
+      ],
+      "text": "With equal pistons on one pin and the best counterweight, the main shake left is the cosine of the V angle times one piston's.",
+      "basis": "Add the two pistons' pushes, F·cos(θ − V/2) and F·cos(θ + V/2), each along its own cylinder. The sum is a push of size F turning with the crank and one of size F·cos V turning against it. A counterweight can cancel only the first."
+    },
+    {
+      "id": "shake-start",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At 45° the main shake left is 71% of one piston's.",
+      "basis": "cos 45° = 0.707.",
+      "when": "preset",
+      "variant": "narrow",
+      "checks": [
+        {
+          "field": "shakePct",
+          "eq": 71
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "Of the angles you can choose, only 75° and 90° bring the shake below 30%.",
+      "basis": "cos 60° = 0.5 and cos 75° = 0.26.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "shakePct",
+          "max": 29
+        }
+      ]
+    },
+    {
+      "id": "one-plug",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "With only one cylinder burning, pushes come 720° apart.",
+      "basis": "One cylinder burns once in four strokes, or two turns.",
+      "when": "preset",
+      "variant": "deadplug",
+      "checks": [
+        {
+          "field": "burnsPerCycle",
+          "eq": 1
+        },
+        {
+          "field": "longestGapDeg",
+          "eq": 720
+        }
+      ]
+    },
+    {
+      "id": "fast-shake",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At 3,000 rpm the shake is nine times what it is at 1,000.",
+      "basis": "The push needed to stop and start a piston grows with the square of speed: 3² = 9.",
+      "when": "preset",
+      "variant": "fast",
+      "checks": [
+        {
+          "field": "crankRpm",
+          "eq": 3000
+        },
+        {
+          "field": "shakeNowPct",
+          "eq": 636
+        }
+      ]
+    },
+    {
+      "id": "side-by-side",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "Side by side, the 45° twin's waits differ by 90° and the 90° twin's by 180°. Their leftover shakes are 71% and 0%.",
+      "basis": "405 − 315 = 90 and 450 − 270 = 180. cos 45° = 0.71 and cos 90° = 0.",
+      "when": "preset",
+      "variant": "versus",
+      "checks": [
+        {
+          "field": "narrowUnevenDeg",
+          "eq": 90
+        },
+        {
+          "field": "wideUnevenDeg",
+          "eq": 180
+        },
+        {
+          "field": "narrowShakePct",
+          "eq": 71
+        },
+        {
+          "field": "wideShakePct",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The engine is slowed down and simplified. The near flywheel and the cam drive are left out, and proportions are chosen for clarity.",
+      "basis": "The motion follows one crank angle, but the shapes belong to no particular motorcycle."
+    }
+  ],
+  "evidence": {
+    "version": 2,
+    "sources": [
+      {
+        "id": "four-stroke",
+        "title": "Four Stroke Cycle Engines",
+        "url": "https://courses.washington.edu/engr100/Section_Wei/engine/UofWindsorManual/Four%20Stroke%20Cycle%20Engines.htm",
+        "location": "Whole page, from the cycle to the exhaust stroke",
+        "accessed": "2026-12-29",
+        "sha256": "4d7331cf9a5158f6e75add0da0642de8cfec3503a323e78cfb703ff3c403a6ca",
+        "verified": "299e274ade06",
+        "recheckBy": "2027-12-29",
+        "type": "institution",
+        "publisher": "University of Washington (course host)",
+        "why": "A small-engine manual that a university engineering course hosts. The page names no author."
+      },
+      {
+        "id": "gaps-45",
+        "title": "US6209502B1 · Intake manifold with multiple stage ram induction",
+        "url": "https://patents.google.com/patent/US6209502B1/en",
+        "location": "Background, on odd fire power impulses",
+        "accessed": "2026-12-29",
+        "sha256": "e1ac45f5ab02a142795952e7880e7fd8b22f471f607e1d483df2eb2db0358e8a",
+        "verified": "5e0d28b6c58d",
+        "recheckBy": "2027-12-29"
+      },
+      {
+        "id": "gaps-90",
+        "title": "US6945201B2 · Positive crankcase ventilation in an engine having a cyclically varying crankcase volume",
+        "url": "https://patents.google.com/patent/US6945201B2/en",
+        "location": "Description, on firing every 360°",
+        "accessed": "2026-12-29",
+        "sha256": "8a6894ca5e77d3e7481332477cb947793697831007e50c7368b7b89a2553e2a4",
+        "verified": "45ae40468e0a",
+        "recheckBy": "2027-12-29"
+      },
+      {
+        "id": "shared-pin",
+        "title": "US6164159A · Motorcycle flywheel assembly",
+        "url": "https://patents.google.com/patent/US6164159A/en",
+        "location": "Description of figure 1",
+        "accessed": "2026-12-29",
+        "sha256": "f2d3b0748fd2152a7713f60c51101fe980ef8daf916fee9a289b4a6a8ceb7bef",
+        "verified": "39f6df75fd24",
+        "recheckBy": "2027-12-29"
+      },
+      {
+        "id": "half-speed-cam",
+        "title": "US8495977B2 · Intake and exhaust apparatus for four-stroke internal-combustion engine",
+        "url": "https://patents.google.com/patent/US8495977B2/en",
+        "location": "Description of figures 3 and 4",
+        "accessed": "2026-12-29",
+        "sha256": "4ea4e3d7cdd69996607b01f1da65c1a0f4ae8f5fc970f289ddf0ad86100c5933",
+        "verified": "06d4cb3c1d4b",
+        "recheckBy": "2027-12-29"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "one-pin",
+          "push"
+        ],
+        "narration": [
+          "one-pin",
+          "push"
+        ],
+        "callout.0": [
+          "one-pin",
+          "push",
+          "drawing"
+        ],
+        "callout.1": [
+          "one-pin",
+          "push",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "push",
+          "hot-gas",
+          "spark"
+        ],
+        "narration": [
+          "push",
+          "hot-gas",
+          "spark"
+        ],
+        "callout.0": [
+          "push",
+          "hot-gas",
+          "spark",
+          "drawing"
+        ],
+        "callout.1": [
+          "push",
+          "hot-gas",
+          "spark",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "four-strokes"
+        ],
+        "narration": [
+          "four-strokes"
+        ],
+        "callout.0": [
+          "four-strokes",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "valve-jobs",
+          "burnt-out",
+          "half-speed",
+          "four-strokes"
+        ],
+        "narration": [
+          "valve-jobs",
+          "burnt-out",
+          "half-speed",
+          "four-strokes"
+        ],
+        "callout.0": [
+          "valve-jobs",
+          "burnt-out",
+          "half-speed",
+          "four-strokes",
+          "drawing"
+        ],
+        "callout.1": [
+          "valve-jobs",
+          "burnt-out",
+          "half-speed",
+          "four-strokes",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "one-pin",
+          "gap-model"
+        ],
+        "narration": [
+          "one-pin",
+          "gap-model"
+        ],
+        "callout.0": [
+          "one-pin",
+          "gap-model",
+          "drawing"
+        ],
+        "callout.1": [
+          "one-pin",
+          "gap-model",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "gaps",
+          "gap-model",
+          "gaps-wide",
+          "wide-model",
+          "one-pin"
+        ],
+        "narration": [
+          "gaps",
+          "gap-model",
+          "gaps-wide",
+          "wide-model",
+          "one-pin"
+        ],
+        "callout.0": [
+          "gaps",
+          "gap-model",
+          "gaps-wide",
+          "wide-model",
+          "one-pin",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "shake-rule",
+          "shake-start",
+          "balance-90"
+        ],
+        "narration": [
+          "shake-rule",
+          "shake-start",
+          "balance-90"
+        ],
+        "callout.0": [
+          "shake-rule",
+          "shake-start",
+          "balance-90",
+          "drawing"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal",
+          "shake-rule"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "narrow-gaps",
+        "claim": "gap-model",
+        "step": 5,
+        "variant": "narrow",
+        "params": {
+          "vAngleDeg": 45,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 0
+        },
+        "basis": "The patent gives 315° then 405° for a 45° V-twin.",
+        "checks": [
+          {
+            "field": "shortGapDeg",
+            "eq": 315
+          },
+          {
+            "field": "longestGapDeg",
+            "eq": 405
+          }
+        ]
+      },
+      {
+        "id": "wide-gaps",
+        "claim": "wide-model",
+        "step": 5,
+        "variant": "open",
+        "params": {
+          "vAngleDeg": 90,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 0
+        },
+        "basis": "The patent gives 270° and 450° for a 90° V-twin with one pin.",
+        "checks": [
+          {
+            "field": "shortGapDeg",
+            "eq": 270
+          },
+          {
+            "field": "longestGapDeg",
+            "eq": 450
+          }
+        ]
+      },
+      {
+        "id": "one-burn",
+        "claim": "one-plug",
+        "step": 5,
+        "variant": "deadplug",
+        "params": {
+          "vAngleDeg": 45,
+          "rpm": 1000,
+          "rearSpark": 0,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 0
+        },
+        "basis": "One cylinder burns once in two turns: 2 × 360° = 720°.",
+        "checks": [
+          {
+            "field": "burnsPerCycle",
+            "eq": 1
+          },
+          {
+            "field": "longestGapDeg",
+            "eq": 720
+          }
+        ]
+      },
+      {
+        "id": "start-shake",
+        "claim": "shake-start",
+        "step": 6,
+        "variant": "narrow",
+        "params": {
+          "vAngleDeg": 45,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 1
+        },
+        "basis": "cos 45° = 0.7071, or 71%.",
+        "checks": [
+          {
+            "field": "shakePct",
+            "eq": 71
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "fast",
+        "claim": "fast-shake",
+        "step": 6,
+        "variant": "fast",
+        "params": {
+          "vAngleDeg": 45,
+          "rpm": 3000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 1
+        },
+        "basis": "3,000 / 1,000 = 3, and 3² = 9. 0.7071 × 9 = 6.36, or 636%.",
+        "checks": [
+          {
+            "field": "crankRpm",
+            "eq": 3000
+          },
+          {
+            "field": "shakeNowPct",
+            "eq": 636
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "beside",
+        "claim": "side-by-side",
+        "step": 5,
+        "variant": "versus",
+        "params": {
+          "vAngleDeg": 45,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 1,
+          "slowX": 40,
+          "arrow": 0
+        },
+        "basis": "405 − 315 = 90 and 450 − 270 = 180. cos 45° = 0.71 and cos 90° = 0.",
+        "checks": [
+          {
+            "field": "narrowUnevenDeg",
+            "eq": 90
+          },
+          {
+            "field": "wideUnevenDeg",
+            "eq": 180
+          },
+          {
+            "field": "narrowShakePct",
+            "eq": 71
+          },
+          {
+            "field": "wideShakePct",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "enough",
+        "claim": "goal",
+        "step": 6,
+        "variant": "narrow",
+        "params": {
+          "vAngleDeg": 75,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 1
+        },
+        "basis": "cos 75° = 0.2588, or 26%, which is below 30%.",
+        "checks": [
+          {
+            "field": "shakePct",
+            "eq": 26
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "right-angle",
+        "claim": "goal",
+        "step": 6,
+        "variant": "narrow",
+        "params": {
+          "vAngleDeg": 90,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 1
+        },
+        "basis": "cos 90° = 0, so none of the main shake is left.",
+        "checks": [
+          {
+            "field": "shakePct",
+            "eq": 0
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-enough",
+        "claim": "goal",
+        "step": 6,
+        "variant": "narrow",
+        "params": {
+          "vAngleDeg": 60,
+          "rpm": 1000,
+          "rearSpark": 1,
+          "wide": 0,
+          "slowX": 40,
+          "arrow": 1
+        },
+        "basis": "cos 60° = 0.5, or 50%, which is above 30%.",
+        "checks": [
+          {
+            "field": "shakePct",
+            "eq": 50
+          }
+        ],
+        "accepted": false
+      }
+    ],
+    "trace": {
+      "checked": {
+        "step.0.labels": "3068538aef22.469121",
+        "step.0.narration": "c35977540199.c66e52",
+        "step.1.labels": "c2c4a6ecf400.4a91cc",
+        "step.1.narration": "5a2fb216c536.b8a173",
+        "step.2.labels": "14c7aefb80f8.84628d",
+        "step.2.narration": "a76f22167fc1.111326",
+        "step.3.labels": "42e09170e3de.488302",
+        "step.3.narration": "220a55b8ce1e.2ad760",
+        "step.4.labels": "97777589663e.c8d313",
+        "step.4.narration": "e4c34ceb1342.d2971d",
+        "step.5.labels": "532d0a441df9.98e1d3",
+        "step.5.narration": "1fbee04660c3.b1d6fd",
+        "step.6.labels": "3c74cc10921d.171e57",
+        "step.6.narration": "c6f4e0692164.d8fa4c",
+        "step.6.prompt": "181743b026b1.083e80",
+        "step.6.success": "7b951fe347ad.dd5a89",
+        "case.narrow-gaps": "4e9072eb579f.5d8c95",
+        "case.wide-gaps": "cc7096da517a.37a76a",
+        "case.one-burn": "726957868f71.f8e4d4",
+        "case.start-shake": "d548f71e6b3f.237629",
+        "case.fast": "982bd2178a03.f4c461",
+        "case.beside": "903d9d8249fa.cbf60a",
+        "case.enough": "7853329158e8.434d2b",
+        "case.right-angle": "da3dbeeca45f.293e7e",
+        "case.not-enough": "15b63e7d946d.4e0c3b",
+        "controls": "a3b889c07ac3.319fb7",
+        "about": "91e6beb6599f.9d33ce",
+        "parts": "02cab45349ba.d27eba",
+        "answer.dead-plug": "a93235a62658.05c3c2",
+        "answer.rev-up": "3709f4815605.f341d5",
+        "answer.ninety": "e095cf181d8d.14d7d8",
+        "guide": "f1e72b9f6961.eefbc9",
+        "number.cycleDeg": "b7192721ecd8",
+        "number.narrowDeg": "a95d755ffd14",
+        "number.wideDeg": "096a933bf91e",
+        "number.vAngleDeg": "a95d755ffd14",
+        "number.open.vAngleDeg": "d3d0d2ea61b9"
+      }
+    }
+  }
+}

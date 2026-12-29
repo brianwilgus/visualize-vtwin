@@ -1,0 +1,7 @@
+# Made by the build and its checks
+critique/
+shots/
+draft-*.html
+
+# Saved copies of source pages. The spec holds the quotes and links.
+.sources/
